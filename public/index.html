@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilekhana — tiles, seen in your room first</title>
+<meta name="description" content="Browse floor and wall tiles, see them laid in a photo of your own room, and book a showroom or home visit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#catalogue">Skip to the catalogue</a>
+
+<header class="bar">
+  <a class="logo" href="#top" aria-label="Tilekhana home"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tilekhana</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#catalogue">Catalogue</a>
+    <a href="#room">See it in your room</a>
+    <a href="#visit">Book a visit</a>
+  </nav>
+  <button class="shortlist-btn" id="openShortlist" type="button">Shortlist <span class="count" id="slCount">0</span></button>
+</header>
+
+<main id="top">
+  <!-- HERO: a floor you can re-lay -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <h1 id="heroTitle">Lay it before you buy it.</h1>
+      <p class="lede">Pick a tile, point your phone at the floor, and see it laid in your own room. Then book a time to stand on the real thing.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#room">Try it in your room</a>
+        <a class="btn btn-quiet" href="#catalogue">Browse the catalogue</a>
+      </div>
+    </div>
+    <div class="hero-floor" aria-hidden="true">
+      <div class="floor" id="heroFloor"><div class="floor-next" id="heroFloorNext"></div></div>
+      <div class="horizon"></div>
+    </div>
+    <div class="hero-picker" role="radiogroup" aria-label="Change the floor in the picture" id="heroPicker"></div>
+    <p class="hero-caption" id="heroCaption" aria-live="polite"></p>
+  </section>
+
+  <!-- CATALOGUE -->
+  <section class="section" id="catalogue" aria-labelledby="catTitle">
+    <div class="section-head">
+      <h2 id="catTitle">Catalogue</h2>
+      <p>Prices are per square foot, before GST. Tiles are sold in full boxes.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter tiles">
+      <div class="seg" role="radiogroup" aria-label="Where it goes" id="fUse">
+        <button type="button" role="radio" aria-checked="true" data-v="">Any surface</button>
+        <button type="button" role="radio" aria-checked="false" data-v="floor">Floor</button>
+        <button type="button" role="radio" aria-checked="false" data-v="wall">Wall</button>
+      </div>
+      <label class="select"><span class="sr">Look</span><select id="fLook"><option value="">Every look</option></select></label>
+      <label class="select"><span class="sr">Finish</span><select id="fFinish"><option value="">Any finish</option></select></label>
+      <label class="select"><span class="sr">Sort</span><select id="fSort"><option value="">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
+      <label class="search"><span class="sr">Search tiles</span><input id="fText" type="search" placeholder="Search by name"></label>
+    </div>
+    <p class="result-note" id="catNote" aria-live="polite"></p>
+    <ul class="wall" id="catGrid"></ul>
+  </section>
+
+  <!-- VISUALISER -->
+  <section class="section room" id="room" aria-labelledby="roomTitle">
+    <div class="section-head">
+      <h2 id="roomTitle">See it in your room</h2>
+      <p>Upload a photo or use your camera. Drag the four corners onto the edges of your floor or wall, and the tile follows the perspective live.</p>
+    </div>
+    <div class="viz">
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <canvas class="media" id="mediaCanvas" aria-hidden="true"></canvas>
+          <video class="media" id="mediaVideo" playsinline muted hidden></video>
+          <div class="clip"><div class="plane" id="plane"><div class="plane-tex" id="planeTex"></div></div></div>
+          <canvas class="media fg" id="fgCanvas" aria-hidden="true"></canvas>
+          <svg class="outline" id="outline" aria-hidden="true"><polygon id="outlinePoly"/></svg>
+          <button type="button" class="handle" data-i="0" aria-label="Back left corner. Use arrow keys to move."></button>
+          <button type="button" class="handle" data-i="1" aria-label="Back right corner. Use arrow keys to move."></button>
+          <button type="button" class="handle" data-i="2" aria-label="Front right corner. Use arrow keys to move."></button>
+          <button type="button" class="handle" data-i="3" aria-label="Front left corner. Use arrow keys to move."></button>
+          <div class="stage-busy" id="stageBusy" hidden><span class="spinner"></span><span id="busyText">Laying tiles…</span></div>
+        </div>
+        <p class="stage-hint" id="stageHint">This is a sample room. Use your own photo or camera from the panel.</p>
+      </div>
+
+      <div class="panel">
+        <fieldset class="group">
+          <legend>Your room</legend>
+          <div class="seg seg-wide" role="radiogroup" aria-label="Room source" id="srcSeg">
+            <button type="button" role="radio" aria-checked="true" data-v="sample">Sample room</button>
+            <button type="button" role="radio" aria-checked="false" data-v="photo">Photo</button>
+            <button type="button" role="radio" aria-checked="false" data-v="camera">Live camera</button>
+          </div>
+          <input type="file" id="photoInput" accept="image/*" hidden>
+          <div class="cam-row" id="camRow" hidden>
+            <button type="button" class="btn btn-small" id="freezeBtn">Freeze frame</button>
+            <span class="muted" id="camNote">Hold still, then freeze to fine-tune the corners.</span>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Surface</legend>
+          <div class="seg seg-wide" role="radiogroup" aria-label="Surface" id="surfSeg">
+            <button type="button" role="radio" aria-checked="true" data-v="floor">Floor</button>
+            <button type="button" role="radio" aria-checked="false" data-v="wall">Wall</button>
+          </div>
+          <button type="button" class="link-btn" id="detectBtn">Find it automatically with Gemini</button>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Tile <span class="muted" id="vizTileName"></span></legend>
+          <div class="mini-tiles" id="vizTiles" role="radiogroup" aria-label="Tile to lay"></div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Layout</legend>
+          <label class="range">Tile size on screen<input type="range" id="scale" min="0.4" max="2.6" step="0.05" value="1"></label>
+          <div class="checks">
+            <label><input type="checkbox" id="diag"> Lay diagonally</label>
+            <label><input type="checkbox" id="shade"> Blend with the room's light and shadow</label>
+          </div>
+        </fieldset>
+
+        <div class="viz-actions">
+          <button type="button" class="btn btn-primary" id="renderBtn">Make it photoreal</button>
+          <button type="button" class="btn btn-quiet" id="vizShortlist">Add tile to shortlist</button>
+          <p class="fine" id="renderNote">The live preview is instant and free. Photoreal uses Gemini and takes about 15 seconds.</p>
+          <p class="error" id="vizError" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section class="section visit" id="visit" aria-labelledby="visitTitle">
+    <div class="section-head">
+      <h2 id="visitTitle">Book a visit</h2>
+      <p>Choose how you want to meet us, then a time. You'll get a booking number right away.</p>
+    </div>
+    <form class="booking" id="bookingForm" novalidate>
+      <div class="step">
+        <h3><span class="step-n">1</span>What you need</h3>
+        <div class="visit-types" id="visitTypes" role="radiogroup" aria-label="Visit type"></div>
+      </div>
+      <div class="step">
+        <h3><span class="step-n">2</span>Day and time</h3>
+        <div class="days" id="days" role="radiogroup" aria-label="Day"></div>
+        <div class="times" id="times" role="radiogroup" aria-label="Time"></div>
+        <p class="muted" id="timesNote" aria-live="polite"></p>
+      </div>
+      <div class="step">
+        <h3><span class="step-n">3</span>Your details</h3>
+        <div class="fields">
+          <label>Name<input name="name" autocomplete="name" required></label>
+          <label>Mobile<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit number" required></label>
+          <label class="full" id="addrField" hidden>Site address<textarea name="address" rows="2" autocomplete="street-address"></textarea></label>
+          <label class="full">Anything we should know<textarea name="note" rows="2" placeholder="Rooms, rough area, budget, parking…"></textarea></label>
+          <label class="check full" id="withShortlist" hidden><input type="checkbox" name="withShortlist" checked> Bring out the tiles on my shortlist (<span id="slCount2">0</span>)</label>
+        </div>
+        <p class="error" id="bookError" role="alert" hidden></p>
+        <button class="btn btn-primary btn-wide" id="bookBtn" type="submit" disabled>Pick a day and time</button>
+      </div>
+    </form>
+    <div class="booked" id="booked" hidden tabindex="-1"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div>
+    <p class="logo logo-foot">Tilekhana</p>
+    <p id="footAddr"></p>
+  </div>
+  <div>
+    <p id="footHours"></p>
+    <p><a id="footPhone" href="#"></a></p>
+  </div>
+  <p class="fine"><a href="/admin">Staff sign in</a></p>
+</footer>
+
+<!-- Tile detail -->
+<dialog class="sheet" id="tileDialog" aria-labelledby="tdName">
+  <form method="dialog" class="sheet-close"><button aria-label="Close">Close</button></form>
+  <div class="td">
+    <div class="td-swatch" id="tdSwatch"></div>
+    <div class="td-info">
+      <p class="muted" id="tdCollection"></p>
+      <h2 id="tdName"></h2>
+      <p class="price" id="tdPrice"></p>
+      <dl class="specs" id="tdSpecs"></dl>
+      <div class="calc">
+        <label>Area to cover, sq ft<input type="number" min="1" step="1" id="tdArea" placeholder="e.g. 180"></label>
+        <p id="tdCalc" aria-live="polite">Enter the room's area to see how many boxes you need.</p>
+      </div>
+      <div class="td-actions">
+        <button class="btn btn-primary" id="tdRoom" type="button">See it in my room</button>
+        <button class="btn btn-quiet" id="tdAdd" type="button">Add to shortlist</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Render result -->
+<dialog class="sheet sheet-wide" id="resultDialog" aria-labelledby="resultTitle">
+  <form method="dialog" class="sheet-close"><button aria-label="Close">Close</button></form>
+  <h2 id="resultTitle">Your room with <span id="resultTile"></span></h2>
+  <div class="compare" id="compare">
+    <img id="beforeImg" alt="Your room before">
+    <div class="after" id="afterWrap"><img id="afterImg" alt="Your room with the new tiles, rendered by Gemini"></div>
+    <input type="range" min="0" max="100" value="55" id="compareRange" aria-label="Slide to compare before and after">
+  </div>
+  <p class="fine">AI render for a sense of look and colour. Final shade can vary by batch; see the real tile before you buy.</p>
+  <div class="td-actions">
+    <a class="btn btn-primary" href="#visit" id="resultBook">Book a visit to see it</a>
+    <a class="btn btn-quiet" id="resultDownload" download="tilekhana-room.png">Save image</a>
+  </div>
+</dialog>
+
+<!-- Shortlist -->
+<dialog class="drawer" id="slDialog" aria-labelledby="slTitle">
+  <form method="dialog" class="sheet-close"><button aria-label="Close">Close</button></form>
+  <h2 id="slTitle">Your shortlist</h2>
+  <div id="slBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="tiles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

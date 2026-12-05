@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tilekhana — staff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+<div class="login" id="login">
+  <form id="loginForm" class="login-card">
+    <p class="logo"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tilekhana</p>
+    <h1>Staff sign in</h1>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <p class="error" id="loginError" role="alert" hidden></p>
+    <button class="btn btn-primary btn-wide" type="submit">Sign in</button>
+    <p class="fine"><a href="/">Back to the shop</a></p>
+  </form>
+</div>
+
+<div class="shell" id="shell" hidden>
+  <aside class="side">
+    <p class="logo"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tilekhana</p>
+    <nav aria-label="Admin">
+      <a href="#overview" data-view="overview">Today</a>
+      <a href="#bookings" data-view="bookings">Bookings <span class="badge" id="nbBookings"></span></a>
+      <a href="#orders" data-view="orders">Orders and bills <span class="badge" id="nbOrders"></span></a>
+      <a href="#catalogue" data-view="catalogue">Catalogue</a>
+      <a href="#settings" data-view="settings">Shop settings</a>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noopener">Open the shop</a>
+      <button class="link-btn" id="logout" type="button">Sign out</button>
+    </div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+
+<dialog class="sheet sheet-wide" id="orderDialog" aria-labelledby="odTitle"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="tiles.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

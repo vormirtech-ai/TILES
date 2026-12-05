@@ -1,0 +1,20 @@
+# One-click deploy on Render: Dashboard > New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: tilekhana
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /api/catalog
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GEMINI_IMAGE_MODEL
+        value: gemini-nano-banana-2.1
+      - key: GEMINI_TEXT_MODEL
+        value: gemini-flash-latest
+      - key: RENDERS_PER_HOUR
+        value: "15"

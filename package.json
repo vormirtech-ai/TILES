@@ -1,0 +1,9 @@
+{
+  "name": "tilekhana",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tile showroom website: catalogue, room visualiser with Gemini, visit booking and GST billing admin",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
