@@ -95,19 +95,44 @@ function findText(node, out = []) {
   for (const [k, v] of Object.entries(node)) if (k !== 'text') findText(v, out);
   return out;
 }
-async function gemini(model, parts, wantImage) {
+// Instruction for Gemini. Images arrive in this order: room photo, (optional) same photo with the
+// surface to re-tile painted magenta, tile sample.
+function tilePrompt(t, surfaceKey, hasGuide) {
+  const clip = (v) => String(v ?? '').slice(0, 60);
+  const surface = surfaceKey === 'wall' ? 'wall' : 'floor';
+  const shiny = /gloss|polish/i.test(t.finish);
+  const [w, h] = String(t.size).split(/\s*x\s*/i).map(Number);
+  const across = w ? Math.max(2, Math.round(3000 / Math.max(w, h || w))) : 0;
+  return [
+    'You are retouching a real photograph for a tile showroom. The result must look like an unedited photo of the same room after new tiles were laid.',
+    hasGuide
+      ? `Image 1 is the customer's room. Image 2 is the same photo with the ${surface} to be re-tiled painted solid magenta. Image 3 is the exact tile design.`
+      : `Image 1 is the customer's room. Image 2 is the exact tile design.`,
+    hasGuide
+      ? `Return image 1 with only the magenta area, plus any part of the same ${surface} that continues behind objects, covered with the tile. Everything else must stay identical to image 1.`
+      : `Return image 1 with only the ${surface} covered with the tile. Everything else must stay identical to image 1.`,
+    'Do not move, remove, add or restyle anything: furniture, rugs, decor, people, walls, ceiling, doors, windows, skirting, camera angle, crop and image size all stay exactly as they are. Objects on the surface stay in front of the new tiles.',
+    `Tile: ${clip(t.name)}, ${clip(t.material)}, ${clip(t.finish)} finish, ${clip(t.size)} mm per tile, laid in a ${clip(t.layout) || 'straight grid'} pattern with thin ${clip(t.grout) || 'matching'} grout lines. Copy the colour, veining and pattern from the tile image faithfully; do not invent a different design.`,
+    `Lay whole tiles in the room's true perspective, following its vanishing lines, so they get smaller toward the back.${across ? ` At this size about ${across} tiles fit across 3 metres.` : ''} Grout lines stay straight and evenly spaced, and tiles are cut cleanly at the edges.`,
+    `Keep the room's existing lighting exactly: same light direction, colour temperature, exposure and shadows. Furniture contact shadows and soft corner shading fall onto the new tiles. ${shiny ? 'The tiles are shiny: show soft, blurred reflections of windows, lamps and nearby furniture.' : 'The tiles are matt: no mirror reflections.'}`,
+    hasGuide ? 'No magenta may remain anywhere in the result.' : '',
+    'Photorealistic, natural camera noise, no text, no watermark, no border.',
+  ].filter(Boolean).join(' ');
+}
+const ASPECTS = ['1:1', '4:3', '3:4', '16:9', '9:16', '3:2', '2:3', '5:4', '4:5'];
+async function gemini(model, parts, wantImage, aspect) {
   if (!GEMINI_KEY) throw Object.assign(new Error('Photoreal rendering is not set up yet. Add GEMINI_API_KEY to the .env file.'), { status: 503 });
   const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY };
   // 1) Interactions API (current docs)
   const input = parts.map((p) => (p.text ? { type: 'text', text: p.text } : { type: 'image', mime_type: p.mime, data: p.data }));
   const body = { model, input };
-  if (wantImage) body.response_format = { type: 'image', image_size: '1K' };
+  if (wantImage) body.response_format = { type: 'image', image_size: '1K', ...(aspect && { aspect_ratio: aspect }) };
   let r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', { method: 'POST', headers: { ...headers, 'Api-Revision': '2026-05-20' }, body: JSON.stringify(body) });
   let json = await r.json().catch(() => ({}));
   // 2) Fallback: classic generateContent
   if (!r.ok && (r.status === 404 || r.status === 400)) {
     const gc = { contents: [{ parts: parts.map((p) => (p.text ? { text: p.text } : { inline_data: { mime_type: p.mime, data: p.data } })) }] };
-    if (wantImage) gc.generationConfig = { responseModalities: ['TEXT', 'IMAGE'] };
+    if (wantImage) gc.generationConfig = { responseModalities: ['TEXT', 'IMAGE'], ...(aspect && { imageConfig: { aspectRatio: aspect } }) };
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers, body: JSON.stringify(gc) });
     json = await r.json().catch(() => ({}));
   }
@@ -200,15 +225,10 @@ async function api(req, res, url) {
     const room = splitDataUrl(b.room), swatch = splitDataUrl(b.swatch);
     const t = db.tiles.find((x) => x.id === b.tileId);
     if (!t) throw bad('Pick a tile first');
-    const surface = b.surface === 'wall' ? 'the main wall' : 'the floor';
-    const prompt = [
-      `Edit the first photo: replace the existing surface of ${surface} with the tile shown in the second image.`,
-      `Tile: ${t.name}, ${t.material}, ${t.finish} finish, ${t.size} mm per tile, laid in a ${t.layout || 'straight grid'} pattern with thin ${t.grout || 'matching'} grout lines.`,
-      'Follow the room\'s true perspective and vanishing lines so the tiles shrink toward the back. Keep the scale realistic for the room size.',
-      'Keep every other element exactly as it is: furniture, people, walls, ceiling, windows, objects, camera angle, framing and image size. Objects standing on the surface must stay in front of it and keep their contact shadows.',
-      `Match the existing lighting: ${t.finish === 'Gloss' || t.finish === 'Polished' ? 'show soft reflections of windows and lamps' : 'keep it non-reflective'}, keep natural shadows. Photorealistic, no text, no watermark.`,
-    ].join(' ');
-    const json = await gemini(IMAGE_MODEL, [{ text: prompt }, room, swatch], true);
+    const guide = b.guide ? splitDataUrl(b.guide) : null;
+    const prompt = tilePrompt(t, b.surface, Boolean(guide));
+    const aspect = ASPECTS.includes(b.aspect) ? b.aspect : undefined;
+    const json = await gemini(IMAGE_MODEL, [{ text: prompt }, room, ...(guide ? [guide] : []), swatch], true, aspect);
     const img = findImage(json);
     if (!img) throw Object.assign(new Error('Gemini answered without an image. Try a clearer, brighter photo of the room.'), { status: 502 });
     return send(res, 200, { image: `data:${img.mime};base64,${img.data}`, model: IMAGE_MODEL });

@@ -283,23 +283,38 @@ function showPhoto(img) {
 }
 function showVizError(msg) { const e = $('#vizError'); e.textContent = msg; e.hidden = false; }
 
-// Current room as a JPEG (what Gemini sees).
+// Current room as a canvas, at most 1536 px (what Gemini sees).
 function roomImage() {
   const out = document.createElement('canvas'); const ctx = out.getContext('2d');
   if (viz.src === 'camera' && !viz.frozen) { const v = $('#mediaVideo'); out.width = v.videoWidth; out.height = v.videoHeight; ctx.drawImage(v, 0, 0); }
   else { const mc = $('#mediaCanvas'); out.width = mc.width; out.height = mc.height; ctx.drawImage(mc, 0, 0); if (viz.src === 'sample') ctx.drawImage($('#fgCanvas'), 0, 0); }
   const k = Math.min(1, 1536 / Math.max(out.width, out.height));
-  if (k < 1) { const s = document.createElement('canvas'); s.width = out.width * k; s.height = out.height * k; s.getContext('2d').drawImage(out, 0, 0, s.width, s.height); return s.toDataURL('image/jpeg', 0.88); }
-  return out.toDataURL('image/jpeg', 0.88);
+  const s = document.createElement('canvas'); s.width = Math.round(out.width * k); s.height = Math.round(out.height * k);
+  s.getContext('2d').drawImage(out, 0, 0, s.width, s.height);
+  return s;
+}
+// Same photo with the area to re-tile (the four corners the customer placed) filled in solid magenta,
+// so Gemini changes only that surface and leaves the rest of the room alone.
+function guideImage(room) {
+  const g = document.createElement('canvas'); g.width = room.width; g.height = room.height;
+  const ctx = g.getContext('2d'); ctx.drawImage(room, 0, 0);
+  ctx.beginPath(); viz.pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x * g.width, y * g.height)); ctx.closePath();
+  ctx.fillStyle = '#ff00ff'; ctx.fill();
+  if (viz.src === 'sample') ctx.drawImage($('#fgCanvas'), 0, 0, g.width, g.height); // furniture stays in front of the mark
+  return g.toDataURL('image/jpeg', 0.85);
+}
+function aspectOf(c) {
+  const r = c.width / c.height, opts = { '1:1': 1, '4:3': 4 / 3, '3:4': 3 / 4, '16:9': 16 / 9, '9:16': 9 / 16, '3:2': 1.5, '2:3': 2 / 3, '5:4': 1.25, '4:5': 0.8 };
+  return Object.entries(opts).sort((a, b) => Math.abs(a[1] - r) - Math.abs(b[1] - r))[0][0];
 }
 function busy(on, text) { $('#stageBusy').hidden = !on; if (text) $('#busyText').textContent = text; $('#renderBtn').disabled = on || !GEMINI; }
 
 async function renderPhotoreal() {
   $('#vizError').hidden = true;
-  const before = roomImage(); busy(true, `Laying ${state.tile.name} with Gemini…`);
+  const roomC = roomImage(), before = roomC.toDataURL('image/jpeg', 0.88), guide = guideImage(roomC); busy(true, `Laying ${state.tile.name} with Gemini…`);
   try {
     const { name, material, finish, size, layout, grout } = state.tile;
-    const r = await api(renderPath('/visualize'), { method: 'POST', body: { room: before, swatch: TileArt.swatch(state.tile, 768, 'image/png'), tileId: state.tile.id, tile: { name, material, finish, size, layout, grout }, surface: viz.surface } });
+    const r = await api(renderPath('/visualize'), { method: 'POST', body: { room: before, swatch: TileArt.swatch(state.tile, 768, 'image/png'), tileId: state.tile.id, tile: { name, material, finish, size, layout, grout }, surface: viz.surface, guide, aspect: aspectOf(roomC) } });
     $('#beforeImg').src = before; $('#afterImg').src = r.image; $('#resultDownload').href = r.image;
     $('#resultTile').textContent = state.tile.name;
     $('#compareRange').value = 45; $('#afterWrap').style.clipPath = 'inset(0 0 0 45%)'; $('#compare').style.setProperty('--split', '45%');
@@ -311,7 +326,7 @@ async function renderPhotoreal() {
 async function detectSurface() {
   if (viz.src === 'sample') return showVizError('The sample room is already lined up. Upload a photo or use the camera to try this.');
   $('#vizError').hidden = true; busy(true, `Looking for the ${viz.surface}…`);
-  try { const r = await api(renderPath('/detect-surface'), { method: 'POST', body: { room: roomImage(), surface: viz.surface } }); viz.pts = r.corners; layout(); toast('Corners placed. Nudge them if needed.'); }
+  try { const r = await api(renderPath('/detect-surface'), { method: 'POST', body: { room: roomImage().toDataURL('image/jpeg', 0.88), surface: viz.surface } }); viz.pts = r.corners; layout(); toast('Corners placed. Nudge them if needed.'); }
   catch (e) { showVizError(e.message); }
   finally { busy(false); }
 }
