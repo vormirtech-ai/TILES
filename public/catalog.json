@@ -1,0 +1,450 @@
+{
+ "tiles": [
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "white",
+   "layout": "straight grid",
+   "id": "makrana",
+   "name": "Makrana White",
+   "collection": "Marble look",
+   "material": "Glazed vitrified",
+   "finish": "Polished",
+   "size": "800 x 1600",
+   "pattern": "marble",
+   "colors": [
+    "#f2f1ee",
+    "#b9b6b0",
+    "#8d8a85"
+   ],
+   "price": 128,
+   "boxSqft": 27.56,
+   "pcsPerBox": 2,
+   "stockBoxes": 140,
+   "use": [
+    "floor",
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "white",
+   "layout": "straight grid",
+   "id": "statuario",
+   "name": "Statuario Gloss",
+   "collection": "Marble look",
+   "material": "Glazed vitrified",
+   "finish": "Gloss",
+   "size": "600 x 1200",
+   "pattern": "marble",
+   "colors": [
+    "#f7f6f3",
+    "#6f6c68",
+    "#a7a29a"
+   ],
+   "price": 96,
+   "boxSqft": 15.5,
+   "pcsPerBox": 2,
+   "stockBoxes": 210,
+   "use": [
+    "floor",
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "charcoal",
+   "layout": "straight grid",
+   "id": "nero",
+   "name": "Nero Marquina",
+   "collection": "Marble look",
+   "material": "Glazed vitrified",
+   "finish": "Polished",
+   "size": "600 x 1200",
+   "pattern": "marble",
+   "colors": [
+    "#1f1f22",
+    "#e9e7e2",
+    "#55534f"
+   ],
+   "price": 112,
+   "boxSqft": 15.5,
+   "pcsPerBox": 2,
+   "stockBoxes": 60,
+   "use": [
+    "floor",
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "grey",
+   "layout": "straight grid",
+   "id": "kota",
+   "name": "Kota Green",
+   "collection": "Natural stone",
+   "material": "Kota stone",
+   "finish": "Honed",
+   "size": "600 x 600",
+   "pattern": "stone",
+   "colors": [
+    "#7d8a6f",
+    "#6a7660",
+    "#8f9b80"
+   ],
+   "price": 58,
+   "boxSqft": 15.5,
+   "pcsPerBox": 4,
+   "stockBoxes": 320,
+   "use": [
+    "floor"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "sand",
+   "layout": "straight grid",
+   "id": "jaisalmer",
+   "name": "Jaisalmer Gold",
+   "collection": "Natural stone",
+   "material": "Limestone",
+   "finish": "Matt",
+   "size": "600 x 600",
+   "pattern": "stone",
+   "colors": [
+    "#d6b77a",
+    "#c7a564",
+    "#e2c894"
+   ],
+   "price": 74,
+   "boxSqft": 15.5,
+   "pcsPerBox": 4,
+   "stockBoxes": 95,
+   "use": [
+    "floor",
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "cream",
+   "layout": "straight grid",
+   "id": "athangudi-lotus",
+   "name": "Athangudi Lotus",
+   "collection": "Handmade cement",
+   "material": "Cement (handmade)",
+   "finish": "Matt",
+   "size": "200 x 200",
+   "pattern": "encaustic",
+   "colors": [
+    "#f0e6d2",
+    "#a63a2b",
+    "#2f5d50"
+   ],
+   "price": 165,
+   "boxSqft": 10.76,
+   "pcsPerBox": 25,
+   "stockBoxes": 40,
+   "use": [
+    "floor"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "cream",
+   "layout": "straight grid",
+   "id": "chettinad-rani",
+   "name": "Chettinad Rani",
+   "collection": "Handmade cement",
+   "material": "Cement (handmade)",
+   "finish": "Matt",
+   "size": "200 x 200",
+   "pattern": "encaustic",
+   "colors": [
+    "#e9e2d0",
+    "#1f3c9e",
+    "#c8952b"
+   ],
+   "price": 172,
+   "boxSqft": 10.76,
+   "pcsPerBox": 25,
+   "stockBoxes": 34,
+   "use": [
+    "floor",
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "white",
+   "layout": "straight grid",
+   "id": "jaipur-neel",
+   "name": "Jaipur Neel",
+   "collection": "Zellige",
+   "material": "Glazed ceramic",
+   "finish": "Gloss",
+   "size": "100 x 100",
+   "pattern": "zellige",
+   "colors": [
+    "#1f3c9e",
+    "#2a52b8",
+    "#17307f"
+   ],
+   "price": 210,
+   "boxSqft": 5.38,
+   "pcsPerBox": 50,
+   "stockBoxes": 28,
+   "use": [
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "white",
+   "layout": "straight grid",
+   "id": "celadon-zellige",
+   "name": "Celadon Zellige",
+   "collection": "Zellige",
+   "material": "Glazed ceramic",
+   "finish": "Gloss",
+   "size": "100 x 100",
+   "pattern": "zellige",
+   "colors": [
+    "#a8c5b5",
+    "#94b6a4",
+    "#bcd3c6"
+   ],
+   "price": 198,
+   "boxSqft": 5.38,
+   "pcsPerBox": 50,
+   "stockBoxes": 36,
+   "use": [
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "light grey",
+   "layout": "running bond (brick)",
+   "id": "subway-chalk",
+   "name": "Subway Chalk",
+   "collection": "Subway",
+   "material": "Ceramic",
+   "finish": "Gloss",
+   "size": "75 x 300",
+   "pattern": "subway",
+   "colors": [
+    "#f4f3ef",
+    "#e4e2dc"
+   ],
+   "price": 62,
+   "boxSqft": 10.76,
+   "pcsPerBox": 44,
+   "stockBoxes": 180,
+   "use": [
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "white",
+   "layout": "running bond (brick)",
+   "id": "subway-sage",
+   "name": "Subway Sage",
+   "collection": "Subway",
+   "material": "Ceramic",
+   "finish": "Gloss",
+   "size": "75 x 300",
+   "pattern": "subway",
+   "colors": [
+    "#9fb39a",
+    "#8ea489"
+   ],
+   "price": 68,
+   "boxSqft": 10.76,
+   "pcsPerBox": 44,
+   "stockBoxes": 75,
+   "use": [
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "brown",
+   "layout": "staggered planks",
+   "id": "teak",
+   "name": "Teak Plank",
+   "collection": "Wood look",
+   "material": "Glazed vitrified",
+   "finish": "Matt",
+   "size": "200 x 1200",
+   "pattern": "wood",
+   "colors": [
+    "#9a6a3f",
+    "#7e5530",
+    "#b07d4c"
+   ],
+   "price": 84,
+   "boxSqft": 10.33,
+   "pcsPerBox": 4,
+   "stockBoxes": 150,
+   "use": [
+    "floor"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "dark brown",
+   "layout": "staggered planks",
+   "id": "sheesham",
+   "name": "Sheesham Plank",
+   "collection": "Wood look",
+   "material": "Glazed vitrified",
+   "finish": "Matt",
+   "size": "200 x 1200",
+   "pattern": "wood",
+   "colors": [
+    "#5d3a24",
+    "#4a2d1b",
+    "#734a2f"
+   ],
+   "price": 88,
+   "boxSqft": 10.33,
+   "pcsPerBox": 4,
+   "stockBoxes": 66,
+   "use": [
+    "floor"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "light grey",
+   "layout": "straight grid",
+   "id": "terrazzo-bombay",
+   "name": "Bombay Terrazzo",
+   "collection": "Terrazzo",
+   "material": "Glazed vitrified",
+   "finish": "Matt",
+   "size": "600 x 600",
+   "pattern": "terrazzo",
+   "colors": [
+    "#ece8e1",
+    "#c8952b",
+    "#2f5d50",
+    "#a63a2b"
+   ],
+   "price": 79,
+   "boxSqft": 15.5,
+   "pcsPerBox": 4,
+   "stockBoxes": 120,
+   "use": [
+    "floor",
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "charcoal",
+   "layout": "straight grid",
+   "id": "basalt",
+   "name": "Basalt Matte",
+   "collection": "Concrete",
+   "material": "Full-body vitrified",
+   "finish": "Matt",
+   "size": "600 x 600",
+   "pattern": "concrete",
+   "colors": [
+    "#4a4d50",
+    "#55585b",
+    "#3f4245"
+   ],
+   "price": 66,
+   "boxSqft": 15.5,
+   "pcsPerBox": 4,
+   "stockBoxes": 260,
+   "use": [
+    "floor",
+    "wall"
+   ]
+  },
+  {
+   "active": true,
+   "hsn": "6907",
+   "grout": "grey",
+   "layout": "straight grid",
+   "id": "cement-grey",
+   "name": "Mill Grey",
+   "collection": "Concrete",
+   "material": "Porcelain",
+   "finish": "Matt",
+   "size": "800 x 800",
+   "pattern": "concrete",
+   "colors": [
+    "#a9a8a3",
+    "#b6b5b0",
+    "#9c9b96"
+   ],
+   "price": 72,
+   "boxSqft": 20.67,
+   "pcsPerBox": 3,
+   "stockBoxes": 190,
+   "use": [
+    "floor"
+   ]
+  }
+ ],
+ "settings": {
+  "shopName": "Tilekhana",
+  "phone": "+91 90000 00000",
+  "whatsapp": "919000000000",
+  "address": "Showroom address, City, State PIN",
+  "visitTypes": [
+   {
+    "id": "showroom",
+    "name": "Showroom visit",
+    "detail": "See and touch full-size tiles with a design advisor",
+    "minutes": 60,
+    "capacity": 3,
+    "home": false
+   },
+   {
+    "id": "measure",
+    "name": "Site measurement",
+    "detail": "We come to your home, measure every room and suggest quantities",
+    "minutes": 60,
+    "capacity": 1,
+    "home": true
+   },
+   {
+    "id": "install",
+    "name": "Installation consult",
+    "detail": "A tiling supervisor checks the base, levels and timeline",
+    "minutes": 45,
+    "capacity": 1,
+    "home": true
+   }
+  ],
+  "wastagePct": 10,
+  "weeklyOff": [
+   0
+  ],
+  "openHour": 10,
+  "closeHour": 19
+ },
+ "gemini": false,
+ "exportedAt": "2026-12-05T12:43:29.323Z"
+}

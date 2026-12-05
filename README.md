@@ -32,15 +32,18 @@ Data is stored in `data/db.json`. Delete that file to start again from `seed.js`
 - The server calls the Interactions API first and falls back to `generateContent`, so older models such as `gemini-2.5-flash-image` also work. Change models in `.env`.
 - The key stays on the server and is never sent to the browser.
 
-## Deploy (Render)
+## Two parts: public showroom and shop computer
 
-GitHub Pages cannot run this site: it needs the Node server for Gemini, bookings and the admin panel.
+**Public showroom: GitHub Pages** (https://vormirtech-ai.github.io/TILES/)
+- Catalogue, the live room view (camera/photo, free) and the box calculator.
+- Bookings and quote requests open WhatsApp with every detail filled in, sent to the shop's number. Nothing about customers is stored online.
+- Every push to `main` republishes it (`.github/workflows/pages.yml`). The staff panel and Gemini renders are left out.
+- To publish new prices, stock or shop details: change them in `/admin` on the shop computer, run `node export-catalog.js`, then commit and push `public/catalog.json`.
 
-1. On https://render.com, sign in with GitHub and choose **New > Blueprint**, then pick this repository. `render.yaml` sets everything up.
-2. When asked, enter `GEMINI_API_KEY` and a strong `ADMIN_PASSWORD`. These stay on Render and never go into the repo.
-3. Every push to `main` redeploys.
+**Shop computer: full site** (`node server.js`, then http://localhost:5173)
+- Staff panel, GST billing, bookings and the Gemini photoreal render. All data stays in `data/db.json` on this computer. Copy that file somewhere safe regularly as a backup.
 
-On Render's free plan the disk resets on each deploy or restart, so bookings and bills in `data/db.json` are lost. For real use, add a persistent disk mounted at `/opt/render/project/src/data` (paid plan), or move storage to a database.
+`render.yaml` is kept for later, if you ever want the full site online.
 
 ## Before going live
 

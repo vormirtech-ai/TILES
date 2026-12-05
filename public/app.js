@@ -20,11 +20,26 @@ function radioGroup(el, onPick) {
 }
 
 let TILES = [], SET = {}, GEMINI = false;
+// STATIC: the public copy on GitHub Pages has no server. Bookings and quotes go to the shop's WhatsApp instead,
+// so no customer data is stored online; the shop's own data stays on the shop computer.
+let STATIC = false;
+async function loadCatalog() {
+  try { if (location.hostname.endsWith('github.io')) throw 0; return await api('/api/catalog'); }
+  catch {
+    STATIC = true;
+    const r = await fetch('catalog.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('Could not load the catalogue. Refresh the page.');
+    return r.json();
+  }
+}
+const waLink = (text) => `https://wa.me/${SET.whatsapp}?text=${encodeURIComponent(text)}`;
+const localRef = (p) => p + '-' + Date.now().toString(36).slice(-5).toUpperCase();
 const state = { tile: null, shortlist: JSON.parse(localStorage.getItem('tk-shortlist') || '[]') };
 
 // ================= boot =================
-api('/api/catalog').then((d) => {
-  TILES = d.tiles; SET = d.settings; GEMINI = d.gemini;
+loadCatalog().then((d) => {
+  TILES = d.tiles; SET = d.settings; GEMINI = !STATIC && d.gemini;
+  if (STATIC) document.body.classList.add('static');
   state.tile = TILES[0];
   initHero(); initCatalog(); initViz(); initBooking(); renderShortlist(); initFooter();
 }).catch((e) => { document.body.insertAdjacentHTML('afterbegin', `<p class="error" style="padding:16px">${esc(e.message)}</p>`); });
@@ -120,6 +135,15 @@ function renderShortlist() {
   body.onclick = (e) => { if (e.target.classList.contains('remove')) toggleShortlist(TILES.find((t) => t.id === e.target.closest('[data-id]').dataset.id)); };
   $('#quoteForm').onsubmit = async (e) => {
     e.preventDefault(); const f = new FormData(e.target); const err = $('#quoteError'); err.hidden = true;
+    if (STATIC) {
+      if (!String(f.get('name')).trim() || String(f.get('phone')).replace(/\D/g, '').length < 10) { err.textContent = 'Add your name and a 10-digit mobile number'; err.hidden = false; return; }
+      let total = 0; const ref = localRef('EQ');
+      const lines = state.shortlist.map((s) => { const t = TILES.find((x) => x.id === s.id); const r = boxesFor(t, s.area); total += r.cost; return `- ${t.name} (${t.size} mm): ${s.area} sq ft, ${r.boxes} boxes`; });
+      const text = [`Hi ${SET.shopName}, please send a quote. Ref ${ref}`, ...lines, `Estimate before GST: ${inr(total)}`, '', `Name: ${f.get('name')}`, `Mobile: ${f.get('phone')}`, f.get('address') ? `Address: ${f.get('address')}` : ''].filter((l, i, a) => l || a[i + 1]).join('\n');
+      window.open(waLink(text), '_blank', 'noopener');
+      body.innerHTML = `<h3 style="font-size:1.5rem">Send it on WhatsApp</h3><p style="margin:10px 0">WhatsApp has opened with your list (ref <strong>${ref}</strong>). Press send there, and we'll reply with the final price.</p><p><a class="btn btn-primary" href="${waLink(text)}" target="_blank" rel="noopener">Open WhatsApp again</a></p>`;
+      return;
+    }
     try {
       const items = state.shortlist.map((s) => ({ tileId: s.id, boxes: boxesFor(TILES.find((t) => t.id === s.id), s.area).boxes }));
       const r = await api('/api/enquiries', { method: 'POST', body: { name: f.get('name'), phone: f.get('phone'), address: f.get('address'), items } });
@@ -347,22 +371,30 @@ async function loadTimes() {
   if (!bk.date) return;
   $('#times').innerHTML = ''; $('#timesNote').textContent = 'Checking open times…';
   try {
-    const r = await api(`/api/slots?date=${bk.date}&type=${bk.type}`);
+    const r = STATIC ? staticSlots(bk.date) : await api(`/api/slots?date=${bk.date}&type=${bk.type}`);
     if (r.closed) { $('#timesNote').textContent = 'We are closed that day. Pick another.'; return; }
     const open = r.slots.filter((s) => !s.past && s.left > 0).length;
     $('#times').innerHTML = r.slots.map((s) => { const off = s.past || s.left < 1; const h = Number(s.time.slice(0, 2)); const label = `${h % 12 || 12}:00 ${h < 12 ? 'am' : 'pm'}`; return `<button type="button" class="time" role="radio" aria-checked="false" data-v="${s.time}" ${off ? 'disabled' : ''}>${label}<small>${s.past ? 'Passed' : s.left < 1 ? 'Full' : s.left === 1 ? '1 spot left' : 'Open'}</small></button>`; }).join('');
     $('#timesNote').textContent = open ? `${open} open times on this day.` : 'Every time is taken that day. Pick another.';
   } catch (e) { $('#timesNote').textContent = e.message; }
 }
+function staticSlots(date) {
+  if (SET.weeklyOff.includes(new Date(date + 'T00:00').getDay())) return { closed: true, slots: [] };
+  const soon = Date.now() + 3600e3, slots = [];
+  for (let h = SET.openHour; h < SET.closeHour; h++) { const time = String(h).padStart(2, '0') + ':00'; slots.push({ time, left: 2, past: new Date(date + 'T' + time).getTime() < soon }); }
+  return { closed: false, slots };
+}
 function updateBookBtn() {
   const b = $('#bookBtn'); const kind = SET.visitTypes.find((x) => x.id === bk.type);
   if (!bk.date || !bk.time) { b.disabled = true; b.textContent = 'Pick a day and time'; return; }
   const d = new Date(bk.date + 'T' + bk.time); b.disabled = false;
-  b.textContent = `Book ${kind.name.toLowerCase()}, ${d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })} at ${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`;
+  b.textContent = `${STATIC ? 'Send on WhatsApp' : 'Book'}: ${kind.name.toLowerCase()}, ${d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })} at ${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`;
 }
 async function submitBooking(e) {
   e.preventDefault(); const f = new FormData(e.target); const err = $('#bookError'); err.hidden = true;
-  const btn = $('#bookBtn'); btn.disabled = true;
+  const btn = $('#bookBtn');
+  if (STATIC) return staticBooking(f, err);
+  btn.disabled = true;
   try {
     const b = await api('/api/bookings', { method: 'POST', body: { type: bk.type, date: bk.date, time: bk.time, name: f.get('name'), phone: f.get('phone'), address: f.get('address'), note: f.get('note'), tiles: f.get('withShortlist') ? state.shortlist.map((s) => s.id) : [] } });
     const kind = SET.visitTypes.find((x) => x.id === b.type); const d = new Date(b.date + 'T' + b.time);
@@ -371,6 +403,23 @@ async function submitBooking(e) {
     $('#booked').innerHTML = `<h3>You're booked.</h3><p class="ref">${b.ref}</p><p><strong>${esc(kind.name)}</strong>, ${when}.${kind.home ? ' Our team will call before leaving for your site.' : ` See you at ${esc(SET.address)}.`}</p><p class="muted">Keep this number. Need to change the time? Message us and quote it.</p><div class="td-actions"><a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener">Send to us on WhatsApp</a><button class="btn btn-quiet" type="button" onclick="location.reload()">Book another visit</button></div>`;
     $('#bookingForm').hidden = true; $('#booked').hidden = false; $('#booked').focus();
   } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; if (/taken/.test(x.message)) { bk.time = null; loadTimes(); } }
+}
+
+function staticBooking(f, err) {
+  const kind = SET.visitTypes.find((x) => x.id === bk.type);
+  const name = String(f.get('name')).trim(), phone = String(f.get('phone'));
+  const show = (m) => { err.textContent = m; err.hidden = false; };
+  if (!name) return show('Add your name');
+  if (phone.replace(/\D/g, '').length < 10) return show('Add a 10-digit mobile number');
+  if (kind.home && !String(f.get('address')).trim()) return show('Add the site address so we know where to come');
+  const d = new Date(bk.date + 'T' + bk.time), ref = localRef('BK');
+  const when = `${d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} at ${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`;
+  const tiles = f.get('withShortlist') ? state.shortlist.map((s) => TILES.find((t) => t.id === s.id)?.name).filter(Boolean) : [];
+  const text = [`Hi ${SET.shopName}, I'd like to book a ${kind.name.toLowerCase()}.`, `Ref ${ref}`, `When: ${when}`, `Name: ${name}`, `Mobile: ${phone}`,
+    f.get('address') && `Address: ${f.get('address')}`, f.get('note') && `Note: ${f.get('note')}`, tiles.length && `Tiles to see: ${tiles.join(', ')}`].filter(Boolean).join('\n');
+  window.open(waLink(text), '_blank', 'noopener');
+  $('#booked').innerHTML = `<h3>Almost done.</h3><p class="ref">${ref}</p><p><strong>${esc(kind.name)}</strong>, ${when}.</p><p>WhatsApp has opened with your booking. Press send there. Your time is confirmed when we reply.</p><div class="td-actions"><a class="btn btn-primary" href="${waLink(text)}" target="_blank" rel="noopener">Open WhatsApp again</a><button class="btn btn-quiet" type="button" onclick="location.reload()">Book another visit</button></div>`;
+  $('#bookingForm').hidden = true; $('#booked').hidden = false; $('#booked').focus();
 }
 
 function initFooter() {
