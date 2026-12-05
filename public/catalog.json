@@ -443,8 +443,9 @@
    0
   ],
   "openHour": 10,
-  "closeHour": 19
+  "closeHour": 19,
+  "renderUrl": ""
  },
  "gemini": false,
- "exportedAt": "2026-12-05T12:43:29.323Z"
+ "exportedAt": "2026-12-05T12:59:33.250Z"
 }

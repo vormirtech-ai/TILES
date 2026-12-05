@@ -1,0 +1,11 @@
+name = "tilekhana-render"
+main = "render-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://vormirtech-ai.github.io"
+GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1"
+GEMINI_TEXT_MODEL = "gemini-flash-latest"
+RENDERS_PER_HOUR = "15"
+
+# The key is a secret. Set it once with:  npx wrangler secret put GEMINI_API_KEY

@@ -32,13 +32,16 @@ async function loadCatalog() {
     return r.json();
   }
 }
+// Gemini calls: the local server on the shop computer, or the render worker for the public site.
+const renderPath = (p) => (STATIC ? SET.renderUrl.replace(/\/$/, '') + p : '/api' + p);
 const waLink = (text) => `https://wa.me/${SET.whatsapp}?text=${encodeURIComponent(text)}`;
 const localRef = (p) => p + '-' + Date.now().toString(36).slice(-5).toUpperCase();
 const state = { tile: null, shortlist: JSON.parse(localStorage.getItem('tk-shortlist') || '[]') };
 
 // ================= boot =================
 loadCatalog().then((d) => {
-  TILES = d.tiles; SET = d.settings; GEMINI = !STATIC && d.gemini;
+  TILES = d.tiles; SET = d.settings; GEMINI = STATIC ? Boolean(SET.renderUrl) : d.gemini;
+  if (!GEMINI) document.body.classList.add('no-render');
   if (STATIC) document.body.classList.add('static');
   state.tile = TILES[0];
   initHero(); initCatalog(); initViz(); initBooking(); renderShortlist(); initFooter();
@@ -275,7 +278,7 @@ function showPhoto(img) {
   mc.getContext('2d').drawImage(img, 0, 0, mc.width, mc.height);
   viz.w = mc.width; viz.h = mc.height;
   viz.pts = PHOTO[viz.surface].map((p) => [...p]);
-  $('#stageHint').textContent = GEMINI ? 'Drag the four corners onto the edges of your floor, or let Gemini find it.' : 'Drag the four corners onto the edges of your floor.';
+  $('#stageHint').textContent = GEMINI ? 'Photo ready. Pick a tile, then press Make it photoreal to get a new photo of your room. Drag the corners to preview it live.' : 'Drag the four corners onto the edges of your floor.';
   layout();
 }
 function showVizError(msg) { const e = $('#vizError'); e.textContent = msg; e.hidden = false; }
@@ -295,7 +298,8 @@ async function renderPhotoreal() {
   $('#vizError').hidden = true;
   const before = roomImage(); busy(true, `Laying ${state.tile.name} with Gemini…`);
   try {
-    const r = await api('/api/visualize', { method: 'POST', body: { room: before, swatch: TileArt.swatch(state.tile, 768, 'image/png'), tileId: state.tile.id, surface: viz.surface } });
+    const { name, material, finish, size, layout, grout } = state.tile;
+    const r = await api(renderPath('/visualize'), { method: 'POST', body: { room: before, swatch: TileArt.swatch(state.tile, 768, 'image/png'), tileId: state.tile.id, tile: { name, material, finish, size, layout, grout }, surface: viz.surface } });
     $('#beforeImg').src = before; $('#afterImg').src = r.image; $('#resultDownload').href = r.image;
     $('#resultTile').textContent = state.tile.name;
     $('#compareRange').value = 45; $('#afterWrap').style.clipPath = 'inset(0 0 0 45%)'; $('#compare').style.setProperty('--split', '45%');
@@ -307,7 +311,7 @@ async function renderPhotoreal() {
 async function detectSurface() {
   if (viz.src === 'sample') return showVizError('The sample room is already lined up. Upload a photo or use the camera to try this.');
   $('#vizError').hidden = true; busy(true, `Looking for the ${viz.surface}…`);
-  try { const r = await api('/api/detect-surface', { method: 'POST', body: { room: roomImage(), surface: viz.surface } }); viz.pts = r.corners; layout(); toast('Corners placed. Nudge them if needed.'); }
+  try { const r = await api(renderPath('/detect-surface'), { method: 'POST', body: { room: roomImage(), surface: viz.surface } }); viz.pts = r.corners; layout(); toast('Corners placed. Nudge them if needed.'); }
   catch (e) { showVizError(e.message); }
   finally { busy(false); }
 }

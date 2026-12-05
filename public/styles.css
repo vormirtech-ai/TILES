@@ -260,4 +260,4 @@ dialog::backdrop { background: rgba(28, 40, 56, .55); }
 }
 
 /* Public copy on GitHub Pages: no server-side features */
-.static .staff-link, .static #renderBtn, .static #detectBtn { display: none; }
+.static .staff-link, .no-render #renderBtn, .no-render #detectBtn { display: none; }
