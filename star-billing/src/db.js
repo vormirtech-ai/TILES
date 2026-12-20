@@ -44,7 +44,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 const SEED_ITEMS = [
-  { name: 'Battan', nameHi: 'बत्तन', hsn: '72104900', rate: 94, unit: 'Kg' },
+  { name: 'Bottom', nameHi: 'बॉटम', hsn: '72104900', rate: 94, unit: 'Kg' },
   { name: 'Patti', nameHi: 'पट्टी', hsn: '72104900', rate: 94, unit: 'Kg' },
   { name: 'Angle', nameHi: 'एंगल', hsn: '72162100', rate: 103, unit: 'Kg' },
 ];
@@ -71,6 +71,13 @@ export async function init() {
   if (!settings) await tx('meta', 'readwrite', (os) => os.put(DEFAULT_SETTINGS));
   if (!items.length && !settings) {
     for (const it of SEED_ITEMS) { const rec = { id: uid(), active: true, ...it }; items.push(rec); await tx('items', 'readwrite', (os) => os.put(rec)); }
+  }
+  // v1.0 seeded the first item as "Battan"; the correct name is "Bottom".
+  for (const it of items) {
+    if (it.name === 'Battan' && (it.nameHi === 'बत्तन' || !it.nameHi)) {
+      it.name = 'Bottom'; it.nameHi = 'बॉटम';
+      await tx('items', 'readwrite', (os) => os.put(it));
+    }
   }
   Object.assign(state, { items, parties, bills, payments, ready: true });
   emit();

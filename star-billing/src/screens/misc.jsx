@@ -100,7 +100,7 @@ export function ItemsScreen() {
             </button>
           );
         })}
-        {!s.items.length && <Empty text="Add the items you make, like Battan, Patti, Angle." />}
+        {!s.items.length && <Empty text="Add the items you make, like Bottom, Patti, Angle." />}
       </div>
       <p class="hint pad">Rates here fill in automatically on new bills. You can still change the rate on any bill.</p>
       {edit && <ItemSheet item={edit.id ? edit : null} onClose={() => setEdit(null)} />}
@@ -206,7 +206,7 @@ export function MoreScreen() {
           <Toggle label="Print firm name on kachcha bill" checked={st.kachchaShowFirm} onChange={(v) => saveSettings({ kachchaShowFirm: v })} />
           <Toggle label="Round each line to whole rupees" checked={st.roundKachcha} onChange={(v) => saveSettings({ roundKachcha: v })} />
           <div class="field"><span class="field-label">Item names on kachcha bill</span>
-            <Seg value={st.kachchaLang === 'en' ? 'en' : 'hi'} onChange={(v) => saveSettings({ kachchaLang: v })} options={[['hi', 'Hindi (बत्तन)'], ['en', 'English (Battan)']]} />
+            <Seg value={st.kachchaLang === 'en' ? 'en' : 'hi'} onChange={(v) => saveSettings({ kachchaLang: v })} options={[['hi', 'Hindi (बॉटम)'], ['en', 'English (Bottom)']]} />
           </div>
           <Toggle label="Firm name on ledger PDF" checked={st.ledgerShowFirm} onChange={(v) => saveSettings({ ledgerShowFirm: v })} />
         </section>
@@ -225,7 +225,7 @@ export function MoreScreen() {
           </label>
           <p class="hint">Before you uninstall the app or change phones, send a backup to yourself. Uninstalling deletes the app's data.</p>
         </section>
-        <p class="hint center">Star Billing 1.0 · works fully offline</p>
+        <p class="hint center">Star Billing 1.0.1 · works fully offline</p>
       </div>
       {firmOpen && <FirmSheet onClose={() => setFirmOpen(false)} />}
     </div>
