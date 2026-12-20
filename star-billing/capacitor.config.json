@@ -1,0 +1,11 @@
+{
+  "appId": "in.starmanufacturing.billing",
+  "appName": "Star Billing",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#EEF0EC"
+  },
+  "plugins": {}
+}

@@ -1,0 +1,125 @@
+/* Printed bills: 794 x 1123 px = A4 at 96 dpi */
+.pdf-host { position: fixed; left: -12000px; top: 0; width: 794px; }
+.pdf-host .paper + .paper { margin-top: 0; }
+.paper {
+  width: 794px; min-height: 1123px; background: #fff; color: #1a2230;
+  font-family: 'Mukta', sans-serif; font-size: 15px; line-height: 1.35; position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.paper .lbl { color: inherit; font-size: inherit; display: inline; }
+.paper b { font-weight: 700; }
+.paper .hand { font-family: 'Mukta', sans-serif; color: #141b27; font-size: 17px; font-weight: 500; line-height: 1.25; }
+
+/* ---------- Kachcha (yellow book) ---------- */
+.paper.k { padding: 44px 48px 40px; display: flex; flex-direction: column; color: #283044; }
+.paper.k.yellow { background: #fbf0a8; }
+.k-firm { text-align: center; margin-bottom: 14px; }
+.k-firm-name { font-family: 'Martel', serif; font-weight: 800; font-size: 26px; letter-spacing: .04em; }
+.k-firm-sub { font-size: 13px; }
+.k-doc { text-align: center; font-weight: 700; font-size: 14px; letter-spacing: .18em; margin-bottom: 10px; }
+.k-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; font-weight: 600; }
+.k-no { font-size: 24px; color: #283044; font-family: 'Mukta', sans-serif; }
+.k-field { display: flex; align-items: baseline; gap: 8px; font-weight: 600; font-size: 16px; margin-top: 10px; }
+.k-field .kline { flex: 1; border-bottom: 1.5px dotted #4a5266; min-height: 28px; padding: 0 6px; font-weight: 400; }
+.k-field .kline.sm { font-size: 16px; }
+.k-row2 { display: flex; gap: 22px; }
+.k-row2 .grow { flex: 1; }
+.k-table { margin-top: 18px; flex: 1; display: flex; flex-direction: column; }
+.k-cols { display: grid; grid-template-columns: 2.35fr 0.85fr 0.95fr 0.8fr 1.15fr; gap: 6px; }
+.pill { border: 1.6px solid #3b4357; border-radius: 9px; text-align: center; font-weight: 700; padding: 4px 6px; font-size: 16px; }
+.k-body { flex: 1; margin-top: 6px; min-height: 620px; }
+.k-body .box { border: 1.6px solid #3b4357; border-radius: 9px; padding: 14px 10px; }
+.k-body .cell { min-height: 50px; border-bottom: 1px dashed rgba(59,67,87,.28); display: flex; align-items: center; word-break: break-word; }
+.paper.k.dense .k-body .cell { min-height: 36px; }
+.paper.k.dense .hand { font-size: 16px; }
+.k-body .c .cell { justify-content: center; }
+.k-body .r .cell { justify-content: flex-end; }
+.k-foot { display: flex; gap: 20px; margin-top: 14px; align-items: flex-start; }
+.k-foot-l { flex: 1; }
+.k-foot-r { width: 300px; display: grid; gap: 8px; }
+.k-sum { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+.k-sum .pill { display: flex; align-items: center; justify-content: center; min-height: 38px; font-size: 15px; }
+.k-sum .pill.two { font-size: 13px; line-height: 1.1; }
+.k-sum .pill.v { justify-content: flex-end; padding-right: 12px; font-weight: 600; font-size: 18px; }
+.k-sum .pill.v.strong { font-weight: 700; }
+.k-sign { display: flex; justify-content: space-between; margin-top: 46px; font-weight: 600; font-size: 16px; }
+
+/* ---------- Pakka (GST tax invoice, white) ---------- */
+.paper.p { padding: 36px 36px 30px; color: #1b2433; }
+.p-frame { border: 1.6px solid #223; display: flex; flex-direction: column; min-height: 1030px; }
+.p-head { text-align: center; padding: 8px 12px 10px; border-bottom: 1.6px solid #223; position: relative; }
+.p-gstin { position: absolute; left: 10px; top: 6px; font-weight: 700; font-size: 13px; }
+.p-copy { position: absolute; right: 10px; top: 6px; font-size: 12px; font-weight: 600; font-style: italic; }
+.p-title-tag { display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .14em; margin: 14px 0 10px; padding: 2px 12px; border: 1.4px solid #223; border-radius: 4px; }
+.p-name { font-family: 'Martel', serif; font-weight: 800; font-size: 32px; letter-spacing: .06em; line-height: 1.3; padding-top: 4px; }
+.p-addr { font-size: 13.5px; }
+.p-mob { font-weight: 700; font-size: 14px; }
+.p-meta { display: grid; grid-template-columns: 1.05fr 1fr; border-bottom: 1.6px solid #223; }
+.p-buyer { padding: 8px 10px; border-right: 1.6px solid #223; font-size: 14px; }
+.p-buyer .lbl { font-style: italic; font-weight: 600; }
+.p-buyer-name { font-size: 19px; font-weight: 700; margin-top: 2px; }
+.p-buyer-line { margin-top: 1px; }
+.p-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.p-grid > div { padding: 5px 8px; border-bottom: 1px solid #223; min-height: 54px; font-size: 12.5px; }
+.p-grid > div:nth-child(odd) { border-right: 1px solid #223; }
+.p-grid > div:nth-last-child(-n+2) { border-bottom: 0; }
+.p-val { font-size: 15px; font-weight: 600; margin-top: 2px; }
+.p-inv { font-size: 24px; font-weight: 700; color: #c0281f; line-height: 1.1; font-family: 'Mukta', sans-serif; }
+
+.p-table { display: flex; flex-direction: column; flex: 1; border-bottom: 1.6px solid #223; }
+.p-tr { display: grid; grid-template-columns: 46px 1fr 96px 86px 84px 46px 116px; }
+.p-tr > div { padding: 6px 7px; border-right: 1px solid #223; }
+.p-tr > div:last-child { border-right: 0; }
+.p-th { border-bottom: 1.6px solid #223; font-weight: 700; text-align: center; font-size: 14px; }
+.p-th > div { padding: 6px 4px; }
+.p-tbody { flex: 1; display: flex; flex-direction: column; }
+.p-tbody .p-tr > div { font-size: 15px; }
+.p-filler { flex: 1; min-height: 40px; }
+.p-tr .c { text-align: center; }
+.p-tr .r { text-align: right; }
+.p-tr .desc { font-weight: 600; }
+.p-tr .spec { display: block; font-weight: 400; font-size: 13.5px; }
+.p-taxable { border-top: 1px solid #223; font-weight: 700; }
+.p-bottom { display: grid; grid-template-columns: 1fr 300px; border-bottom: 1.6px solid #223; }
+.p-words { padding: 8px 10px; border-right: 1.6px solid #223; font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
+.p-words .lbl { font-style: italic; }
+.p-tax-row { display: flex; justify-content: space-between; padding: 5px 10px; border-bottom: 1px solid #223; font-size: 14.5px; }
+.p-tax-row b { font-weight: 600; }
+.p-tax-row.total { border-bottom: 0; font-size: 17px; }
+.p-tax-row.total b { font-weight: 800; }
+.p-end { display: grid; grid-template-columns: 1fr 300px; }
+.p-decl { padding: 8px 10px; border-right: 1.6px solid #223; font-size: 13px; }
+.p-decl .lbl { font-weight: 700; }
+.p-bank { margin-top: 10px; padding-top: 8px; border-top: 1px solid #223; text-align: center; font-size: 14px; }
+.p-sign { padding: 8px 10px; display: flex; flex-direction: column; font-size: 14px; }
+.p-sign-space { flex: 1; min-height: 70px; }
+.p-sign-l { text-align: right; font-style: italic; }
+.p-eoe { font-size: 11px; margin-top: 4px; }
+.p-foot-note { text-align: center; font-size: 11px; color: #667; margin-top: 6px; }
+
+/* ---------- Ledger statement ---------- */
+.paper.l { padding: 40px 44px 54px; }
+.l-firm { text-align: center; border-bottom: 2px solid #1b2433; padding-bottom: 8px; }
+.l-firm-name { font-family: 'Martel', serif; font-weight: 800; font-size: 26px; letter-spacing: .05em; }
+.l-firm-sub { font-size: 13px; }
+.l-title { text-align: center; font-weight: 700; font-size: 19px; margin: 14px 0 10px; }
+.l-party { display: flex; justify-content: space-between; gap: 20px; border: 1.4px solid #1b2433; padding: 10px 12px; }
+.l-party .lbl { display: block; font-size: 12px; color: #556; }
+.l-party-name { font-size: 20px; font-weight: 700; }
+.l-sub { font-size: 13px; color: #445; }
+.l-period { text-align: right; }
+.l-cont { font-weight: 600; margin-bottom: 8px; }
+.l-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+.l-table th { background: #1b2433; color: #fff; font-weight: 600; padding: 7px 8px; text-align: left; }
+.l-table td { padding: 7px 8px; border-bottom: 1px solid #c9ced6; vertical-align: top; }
+.l-table .r { text-align: right; white-space: nowrap; }
+.l-table .b { font-weight: 700; }
+.l-table .muted td { color: #556; }
+.l-items { display: block; font-size: 12.5px; color: #445; }
+.l-table tfoot td { font-weight: 700; border-top: 2px solid #1b2433; border-bottom: 2px solid #1b2433; background: #f1f3f6; }
+.l-summary { margin-top: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.l-box { display: flex; gap: 24px; justify-content: space-between; min-width: 360px; border: 1.4px solid #1b2433; padding: 8px 12px; font-size: 15px; }
+.l-box b { font-size: 18px; }
+.l-note { align-self: stretch; margin-top: 8px; font-size: 14px; }
+.l-words { font-size: 13px; font-style: italic; }
+.l-pageno { position: absolute; bottom: 22px; right: 44px; font-size: 12px; color: #667; }
